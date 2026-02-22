@@ -208,33 +208,53 @@ main() {
     
     case "${1:-}" in
         --help|-h)
-            echo "Usage: dualboot_setup.sh"
+            echo "Usage: setup_dualboot_partitions.sh [--dry-run | --hard-change]"
             echo "Edit the file to change LINUX_SIZE_GB (Current: ${LINUX_SIZE_GB}GB)"
+            echo ""
+            echo "Options:"
+            echo "  --dry-run      Show proposed layout without making changes (Default)"
+            echo "  --hard-change  Actually modify partition table and format partitions"
+            echo "  --help         Show this help"
             exit 0
             ;;
+        --hard-change)
+            check_requirements
+            show_current_layout
+            calculate_layout
+            
+            echo ""
+            echo -n "Proceed with partitioning? (y/N): "
+            read proceed
+            
+            if [ "$proceed" != "y" ] && [ "$proceed" != "Y" ]; then
+                log_info "Aborted."
+                exit 0
+            fi
+            
+            create_partitions
+            format_partitions
+            
+            echo ""
+            log_info "${GREEN}Dual-Boot Setup Complete!${NC}"
+            log_info "1. Android Userdata is formatted and ready."
+            log_info "2. 'linux' partition is ready for rootfs flashing."
+            echo ""
+            exit 0
+            ;;
+        --dry-run|"")
+            check_requirements
+            show_current_layout
+            calculate_layout
+            log_info "Dry run complete. No changes made."
+            log_info "Run with --hard-change to actually apply these partitions."
+            exit 0
+            ;;
+        *)
+            log_error "Unknown option: $1"
+            echo "Usage: setup_dualboot_partitions.sh [--dry-run | --hard-change]"
+            exit 1
+            ;;
     esac
-    
-    check_requirements
-    show_current_layout
-    calculate_layout
-    
-    echo ""
-    echo -n "Proceed with partitioning? (y/N): "
-    read proceed
-    
-    if [ "$proceed" != "y" ] && [ "$proceed" != "Y" ]; then
-        log_info "Aborted."
-        exit 0
-    fi
-    
-    create_partitions
-    format_partitions
-    
-    echo ""
-    log_info "${GREEN}Dual-Boot Setup Complete!${NC}"
-    log_info "1. Android Userdata is formatted and ready."
-    log_info "2. 'linux' partition is ready for rootfs flashing."
-    echo ""
 }
 
 main "$@"

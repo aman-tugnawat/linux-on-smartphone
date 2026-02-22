@@ -287,11 +287,12 @@ main() {
     
     case "${1:-}" in
         --help|-h)
-            echo "Usage: partition_setup.sh [--dry-run]"
+            echo "Usage: setup_tripleboot_partitions.sh [--dry-run | --hard-change]"
             echo ""
             echo "Options:"
-            echo "  --dry-run    Show proposed layout without making changes"
-            echo "  --help       Show this help"
+            echo "  --dry-run      Show proposed layout without making changes (Default)"
+            echo "  --hard-change  Actually modify partition table and format partitions"
+            echo "  --help         Show this help"
             echo ""
             echo "Configuration (edit script to change):"
             echo "  WIN_SIZE_GB=${WIN_SIZE_GB}"
@@ -299,42 +300,50 @@ main() {
             echo "  ESP_SIZE_MB=${ESP_SIZE_MB}"
             exit 0
             ;;
-        --dry-run)
+        --hard-change)
+            check_requirements
+            show_current_layout
+            backup_partitions
+            calculate_layout
+            
+            echo ""
+            echo -n "Proceed with partitioning? (y/N): "
+            read proceed
+            
+            if [ "$proceed" != "y" ] && [ "$proceed" != "Y" ]; then
+                log_info "Aborted. No changes made."
+                exit 0
+            fi
+            
+            create_partitions
+            format_partitions
+            show_final_layout
+            
+            echo ""
+            log_info "${GREEN}Partition setup complete!${NC}"
+            log_info ""
+            log_info "Next steps for OnePlus 6T:"
+            log_info "1. Install Windows using the Renegade Project / WOA Deployer."
+            log_info "2. Flash your Linux distro to the 'linux' partition."
+            log_info "3. Reboot to Recovery to ensure userdata is mounted correctly."
+            echo ""
+            exit 0
+            ;;
+        --dry-run|"")
             check_requirements
             show_current_layout
             backup_partitions
             calculate_layout
             log_info "Dry run complete. No changes made."
+            log_info "Run with --hard-change to actually apply these partitions."
             exit 0
             ;;
+        *)
+            log_error "Unknown option: $1"
+            echo "Usage: setup_tripleboot_partitions.sh [--dry-run | --hard-change]"
+            exit 1
+            ;;
     esac
-    
-    check_requirements
-    show_current_layout
-    backup_partitions
-    calculate_layout
-    
-    echo ""
-    echo -n "Proceed with partitioning? (y/N): "
-    read proceed
-    
-    if [ "$proceed" != "y" ] && [ "$proceed" != "Y" ]; then
-        log_info "Aborted. No changes made."
-        exit 0
-    fi
-    
-    create_partitions
-    format_partitions
-    show_final_layout
-    
-    echo ""
-    log_info "${GREEN}Partition setup complete!${NC}"
-    log_info ""
-    log_info "Next steps for OnePlus 6T:"
-    log_info "1. Install Windows using the Renegade Project / WOA Deployer."
-    log_info "2. Flash your Linux distro to the 'linux' partition."
-    log_info "3. Reboot to Recovery to ensure userdata is mounted correctly."
-    echo ""
 }
 
 main "$@"

@@ -40,13 +40,13 @@ Before making any partition changes, it is absolutely essential to back up your 
    ```bash
    sh /sdcard/OnePlus6t/backup_partitions.sh
    ```
-4. The script will create a new folder under `/sdcard/op6t_backup/` with a timestamped directory containing all the `.img` files (e.g., `/sdcard/op6t_backup/20260222_180000/`) and a `restore.sh` script to revert changes.
+4. The script will create a new folder under `/tmp/op6t_backup/` with a timestamped directory containing all the `.img` files (e.g., `/tmp/op6t_backup/20260222_180000/`) and a `restore.sh` script to revert changes.
 
 **Step 2: Move the Backup to Your Computer**
 1. Do not leave the backup on the internal storage, because partitioning **will format** your userdata (which includes `/sdcard`).
 2. On your computer, pull the entire backup directory:
    ```bash
-   adb pull /sdcard/op6t_backup ./my_op6t_backups
+   adb pull /tmp/op6t_backup ./my_op6t_backups
    ```
 3. Store `./my_op6t_backups` securely on your PC or cloud storage.
 4. *Note: If you run `setup_tripleboot_partitions.sh`, it also creates a partition info backup at `/sdcard/partition_backup_<timestamp>`. Pull that as well:*

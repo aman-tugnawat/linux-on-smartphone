@@ -18,7 +18,7 @@
 # How much space (in GB) do you want for Linux?
 # The remaining space will be automatically assigned to Android.
 # Example: If you have 128GB and set this to 32, Android gets ~90GB.
-LINUX_SIZE_GB=32
+LINUX_SIZE_GB=64
 
 # ============================================================================
 
@@ -120,7 +120,7 @@ calculate_layout() {
     
     # Calculate resulting sizes for display
     USERDATA_NEW_SIZE_SECTORS=$((USERDATA_NEW_END - USERDATA_NEW_START))
-    USERDATA_NEW_SIZE_GB=$((USERDATA_NEW_SIZE_SECTORS * SECTOR_SIZE / 1024 / 1024 / 1024))
+    USERDATA_NEW_SIZE_GB=$((USERDATA_NEW_SIZE_SECTORS / SECTORS_PER_GB))
     
     echo ""
     echo "${CYAN}Proposed New Layout:${NC}"

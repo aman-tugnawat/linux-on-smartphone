@@ -8,7 +8,7 @@
 #
 # ============================================================================
 
-BACKUP_BASE="/sdcard/op6t_backup"
+BACKUP_BASE="/tmp/op6t_backup"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 BACKUP_DIR="${BACKUP_BASE}/${TIMESTAMP}"
 
@@ -202,14 +202,12 @@ main() {
     print_banner
     
     # Check storage
-    if [ ! -d "/sdcard" ]; then
-        mkdir -p /sdcard
-        mount /data/media/0 /sdcard 2>/dev/null
+    if [ ! -d "/tmp" ]; then
+        mkdir -p /tmp
     fi
     
-    if [ ! -w "/sdcard" ]; then
-        log_error "Cannot write to /sdcard"
-        log_info "Try mounting data first: mount /data"
+    if [ ! -w "/tmp" ]; then
+        log_error "Cannot write to /tmp"
         exit 1
     fi
     
